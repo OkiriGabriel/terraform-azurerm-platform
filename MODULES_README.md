@@ -384,7 +384,7 @@ See `vars_module_examples.tf` for example configurations that can be added to yo
 - Contact your cloud team
 
 ## License
-This infrastructure code is proprietary to your organization.
+Released under the [MIT License](./LICENSE).
 
 ## Maintenance
 Last updated: June 2026

@@ -3,7 +3,8 @@
 ![Release](https://img.shields.io/github/v/tag/OkiriGabriel/terraform-azurerm-platform?label=release&sort=semver)
 ![Terraform](https://img.shields.io/badge/Terraform-1.10.0-623CE4?logo=terraform)
 ![Azure](https://img.shields.io/badge/Azure-Cloud-0078D4?logo=microsoft-azure)
-![License](https://img.shields.io/badge/License-Proprietary-red)
+[![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-OkiriGabriel%2Fplatform%2Fazure-623CE4?logo=terraform)](https://registry.terraform.io/modules/OkiriGabriel/platform/azure)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 ![AI/ML](https://img.shields.io/badge/AI%2FML-Azure%20ML%20%7C%20OpenAI%20%7C%20AI%20Search-8A2BE2)
 ![CI](https://img.shields.io/badge/CI-fmt%20%7C%20validate%20%7C%20test%20%7C%20tfsec%20%7C%20checkov-blue)
@@ -20,13 +21,15 @@ more) and a complete hub-and-spoke reference deployment.
 
 ## 📦 Usage (Terraform Registry)
 
+Published at [registry.terraform.io/modules/OkiriGabriel/platform/azure](https://registry.terraform.io/modules/OkiriGabriel/platform/azure).
+
 ```hcl
 provider "azurerm" {
   features {}
 }
 
 module "platform" {
-  source  = "OkiriGabriel/platform/azurerm"
+  source  = "OkiriGabriel/platform/azure"
   version = "~> 3.0"
 
   name_prefix = "app-dev"
@@ -89,7 +92,7 @@ Each folder in [`modules/`](./modules) can be used on its own:
 
 ```hcl
 module "redis" {
-  source  = "OkiriGabriel/platform/azurerm//modules/redis"
+  source  = "OkiriGabriel/platform/azure//modules/redis"
   version = "~> 3.0"
   # ...
 }
@@ -776,7 +779,7 @@ Review costs in Azure Cost Management + Billing.
 
 ## 📜 License
 
-This project is proprietary and confidential.
+Released under the [MIT License](./LICENSE).
 
 ## 👥 Team
 
@@ -792,5 +795,5 @@ Maintained by the DevOps Team
 ---
 
 **Last Updated**: November 2026  
-**Version**: [v3.0.0](https://github.com/OkiriGabriel/terraform-azurerm-platform/releases/tag/v3.0.0)  
+**Version**: [v3.0.1](https://github.com/OkiriGabriel/terraform-azurerm-platform/releases/tag/v3.0.1)  
 **Status**: Production Ready
