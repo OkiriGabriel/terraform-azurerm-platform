@@ -30,7 +30,7 @@ provider "azurerm" {
 
 module "platform" {
   source  = "OkiriGabriel/platform/azure"
-  version = "~> 3.0"
+  version = "~> 3.1"
 
   name_prefix = "app-dev"
   location    = "centralus"
@@ -55,6 +55,24 @@ module "platform" {
     openai_deployments = {
       gpt-4o-mini = { model_name = "gpt-4o-mini", model_version = "2024-07-18", sku_name = "GlobalStandard" }
     }
+
+    # Azure AI Foundry: projects plus a single endpoint for OpenAI and catalog models
+    ai_foundry_enabled = true
+  }
+
+  # Monthly cost budget with email alerts (free)
+  budget = {
+    enabled        = true
+    amount         = 100
+    contact_emails = ["finance@example.com"]
+  }
+
+  # Serverless containers that scale to zero (Consumption free grant)
+  container_apps = {
+    enabled = true
+    apps = {
+      api = { image = "mcr.microsoft.com/k8se/quickstart:latest", target_port = 80 }
+    }
   }
 }
 ```
@@ -70,9 +88,11 @@ module "platform" {
 | `create_resource_group` / `resource_group_name` | Create a resource group, or deploy into an existing one | `true` / `"<prefix>-rg"` |
 | `log_analytics` | `{ sku, retention_days }` | `PerGB2018`, 30 days |
 | `network` | `{ private_endpoint_subnet_id, private_dns_vnet_ids }` for private endpoints | `{}` |
-| `ai_ml` | Azure ML, OpenAI and AI Search ([options](./modules/ai-ml/README.md)) | disabled |
+| `ai_ml` | Azure ML, OpenAI, AI Search and AI Foundry ([options](./modules/ai-ml/README.md)) | disabled |
 | `postgresql` | PostgreSQL Flexible Server ([options](./modules/postgresql/README.md)) | disabled |
 | `alerts` | Email alerts, plus automatic alerts for enabled features ([options](./modules/alerts/README.md)) | disabled |
+| `budget` | Cost budget on the resource group with actual and forecast alerts ([options](./modules/budget/README.md)) | disabled |
+| `container_apps` | Serverless Container Apps environment and apps ([options](./modules/container-apps-hosting/README.md)) | disabled |
 
 ### Root module outputs
 
@@ -81,10 +101,12 @@ module "platform" {
 | `resource_group_name`, `resource_group_id` | Resource group |
 | `log_analytics_workspace_id` | Log Analytics workspace |
 | `name_suffix` | Suffix used in global names |
-| `ai_ml` | `{ workspace_name, workspace_id, openai_endpoint, openai_account_id, search_endpoint }` or `null` |
+| `ai_ml` | `{ workspace_name, workspace_id, openai_endpoint, openai_account_id, search_endpoint, foundry_endpoint, foundry_projects }` or `null` |
 | `postgresql` | `{ server_id, fqdn, administrator_login, administrator_password_secret_id, database_names }` or `null` |
 | `postgresql_administrator_password` | Generated password (sensitive) |
 | `alerts_action_group_id` | Action group for your own alert rules |
+| `container_apps` | `{ environment_id, app_urls, principal_ids }` or `null` |
+| `budget_id` | Budget ID, or `null` |
 
 ### Submodules
 
@@ -93,7 +115,7 @@ Each folder in [`modules/`](./modules) can be used on its own:
 ```hcl
 module "redis" {
   source  = "OkiriGabriel/platform/azure//modules/redis"
-  version = "~> 3.0"
+  version = "~> 3.1"
   # ...
 }
 ```
@@ -190,6 +212,7 @@ module "redis" {
 -  GPU and CPU compute clusters with scale-to-zero and low-priority VMs
 -  Azure OpenAI model deployments (Standard / GlobalStandard SKUs)
 -  Azure AI Search for vector search / RAG
+-  Azure AI Foundry resource and projects (opt-in)
 -  Entra ID-only auth (local/API-key auth disabled by default)
 -  Optional private endpoints and private DNS integration
 -  Diagnostic logs to Log Analytics
@@ -347,7 +370,7 @@ Without the Registry, you can pin a submodule to a release tag with a Git source
 
 ```hcl
 module "ai_ml" {
-  source = "git::https://github.com/OkiriGabriel/terraform-azurerm-platform.git//modules/ai-ml?ref=v3.0.0"
+  source = "git::https://github.com/OkiriGabriel/terraform-azurerm-platform.git//modules/ai-ml?ref=v3.1.0"
 }
 ```
 
@@ -747,6 +770,9 @@ All resources are tagged for cost tracking:
 > AI/ML cost drivers are GPU node-minutes, OpenAI tokens and the always-on AI Search SKU. Clusters
 > scale to zero by default. See the [cost overview](./docs/AI_ML_SETUP.md#6-cost-overview-approximate).
 
+Set a **budget** with `budget = { enabled = true, amount = 100, contact_emails = [...] }`. It sends email when actual
+spend reaches 50/80/100% of the amount, or when Azure forecasts you will pass 100%. Budgets are free.
+
 Review costs in Azure Cost Management + Billing.
 
 ## 📖 Additional Documentation
@@ -795,5 +821,5 @@ Maintained by the DevOps Team
 ---
 
 **Last Updated**: November 2026  
-**Version**: [v3.0.1](https://github.com/OkiriGabriel/terraform-azurerm-platform/releases/tag/v3.0.1)  
+**Version**: [v3.1.0](https://github.com/OkiriGabriel/terraform-azurerm-platform/releases/tag/v3.1.0)  
 **Status**: Production Ready

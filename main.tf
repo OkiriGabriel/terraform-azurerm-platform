@@ -82,6 +82,33 @@ module "ai_ml" {
   search_sku             = var.ai_ml.search_sku
   search_replica_count   = var.ai_ml.search_replica_count
   search_partition_count = var.ai_ml.search_partition_count
+
+  ai_foundry_enabled     = var.ai_ml.ai_foundry_enabled
+  ai_foundry_location    = var.ai_ml.ai_foundry_location
+  ai_foundry_projects    = var.ai_ml.ai_foundry_projects
+  ai_foundry_deployments = var.ai_ml.ai_foundry_deployments
+}
+
+# ---------------------------------------------------------------------------
+# Container Apps hosting
+# ---------------------------------------------------------------------------
+module "container_apps" {
+  source = "./modules/container-apps-hosting"
+  count  = var.container_apps.enabled ? 1 : 0
+
+  name_prefix                = local.base_name
+  resource_group_name        = local.resource_group.name
+  location                   = var.location
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+  tags                       = merge(local.tags, { Workload = "apps" })
+
+  infrastructure_subnet_id       = var.container_apps.infrastructure_subnet_id
+  internal_load_balancer_enabled = var.container_apps.internal_load_balancer_enabled
+  zone_redundancy_enabled        = var.container_apps.zone_redundancy_enabled
+  acr_enabled                    = var.container_apps.acr_enabled
+  acr_id                         = var.container_apps.acr_id
+  acr_login_server               = var.container_apps.acr_login_server
+  apps                           = var.container_apps.apps
 }
 
 # ---------------------------------------------------------------------------
@@ -152,6 +179,17 @@ locals {
       description      = "Azure OpenAI returned more than 10 throttled (HTTP 429) responses in 15 minutes."
       dimensions       = [{ name = "StatusCode", operator = "Include", values = ["429"] }]
     } if var.ai_ml.enabled && var.ai_ml.openai_enabled },
+    { for app, _ in var.container_apps.apps : "app-${app}-restarts" => {
+      scope_id         = module.container_apps[0].app_ids[app]
+      metric_namespace = "Microsoft.App/containerApps"
+      metric_name      = "RestartCount"
+      aggregation      = "Total"
+      operator         = "GreaterThan"
+      threshold        = 3
+      severity         = 2
+      description      = "Container app ${app} restarted more than 3 times in 15 minutes (crash loop?)."
+      dimensions       = []
+    } if var.container_apps.enabled },
   )
 }
 
@@ -169,4 +207,22 @@ module "alerts" {
   subscription_id          = data.azurerm_client_config.current.subscription_id
 
   metric_alerts = merge(local.feature_alerts, var.alerts.extra_metric_alerts)
+}
+
+# ---------------------------------------------------------------------------
+# Budget
+# ---------------------------------------------------------------------------
+module "budget" {
+  source = "./modules/budget"
+  count  = var.budget.enabled ? 1 : 0
+
+  name                = "${local.base_name}-budget"
+  resource_group_id   = local.resource_group.id
+  amount              = var.budget.amount
+  time_grain          = var.budget.time_grain
+  start_date          = var.budget.start_date
+  contact_emails      = var.budget.contact_emails
+  action_group_ids    = var.alerts.enabled ? [module.alerts[0].action_group_id] : []
+  actual_thresholds   = var.budget.actual_thresholds
+  forecast_thresholds = var.budget.forecast_thresholds
 }

@@ -1,6 +1,7 @@
 locals {
-  openai_location = coalesce(var.openai_location, var.location)
-  search_fqdn     = "${var.name_prefix}-srch.search.windows.net"
+  openai_location     = coalesce(var.openai_location, var.location)
+  ai_foundry_location = coalesce(var.ai_foundry_location, var.openai_location, var.location)
+  search_fqdn         = "${var.name_prefix}-srch.search.windows.net"
 
   # Private endpoints to create when a subnet is supplied.
   private_endpoints = !var.private_endpoints_enabled ? {} : merge(
@@ -32,6 +33,12 @@ locals {
       search = {
         resource_id = azurerm_search_service.this[0].id
         subresource = "searchService"
+      }
+    } : {},
+    var.ai_foundry_enabled ? {
+      foundry = {
+        resource_id = azurerm_cognitive_account.foundry[0].id
+        subresource = "account"
       }
     } : {}
   )
@@ -312,6 +319,92 @@ resource "azurerm_private_endpoint" "this" {
       name                 = "default"
       private_dns_zone_ids = [var.private_dns_zone_ids[each.key]]
     }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Azure AI Foundry: Foundry resource (AIServices) + projects
+# ---------------------------------------------------------------------------
+resource "azurerm_cognitive_account" "foundry" {
+  #checkov:skip=CKV2_AZURE_22:Platform-managed keys; customer-managed keys are out of scope for this module
+  #checkov:skip=CKV_AZURE_247:Agents and tools in Foundry need outbound access; restrict with network_acls/private endpoints instead
+  count = var.ai_foundry_enabled ? 1 : 0
+
+  name                          = "${var.name_prefix}-aif"
+  resource_group_name           = var.resource_group_name
+  location                      = local.ai_foundry_location
+  kind                          = "AIServices"
+  sku_name                      = "S0"
+  custom_subdomain_name         = "${var.name_prefix}-aif"
+  project_management_enabled    = true
+  local_auth_enabled            = false
+  public_network_access_enabled = var.public_network_access_enabled
+  tags                          = var.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  network_acls {
+    default_action = var.public_network_access_enabled ? "Allow" : "Deny"
+  }
+}
+
+resource "azurerm_cognitive_account_project" "this" {
+  for_each = var.ai_foundry_enabled ? var.ai_foundry_projects : {}
+
+  name                 = each.key
+  cognitive_account_id = azurerm_cognitive_account.foundry[0].id
+  location             = local.ai_foundry_location
+  display_name         = coalesce(each.value.display_name, each.key)
+  description          = each.value.description
+  tags                 = var.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
+resource "azurerm_cognitive_deployment" "foundry" {
+  for_each = var.ai_foundry_enabled ? var.ai_foundry_deployments : {}
+
+  name                 = each.key
+  cognitive_account_id = azurerm_cognitive_account.foundry[0].id
+
+  model {
+    format  = each.value.model_format
+    name    = each.value.model_name
+    version = each.value.model_version
+  }
+
+  sku {
+    name     = each.value.sku_name
+    capacity = each.value.capacity
+  }
+}
+
+# Foundry projects can query AI Search indexes (RAG / agent knowledge) with their managed identity.
+resource "azurerm_role_assignment" "foundry_project_search_reader" {
+  for_each = var.ai_foundry_enabled && var.search_enabled ? var.ai_foundry_projects : {}
+
+  scope                = azurerm_search_service.this[0].id
+  role_definition_name = "Search Index Data Reader"
+  principal_id         = azurerm_cognitive_account_project.this[each.key].identity[0].principal_id
+}
+
+resource "azurerm_monitor_diagnostic_setting" "foundry" {
+  count = var.ai_foundry_enabled ? 1 : 0
+
+  name                       = "${var.name_prefix}-aif-diag"
+  target_resource_id         = azurerm_cognitive_account.foundry[0].id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category_group = "allLogs"
+  }
+
+  enabled_metric {
+    category = "AllMetrics"
   }
 }
 

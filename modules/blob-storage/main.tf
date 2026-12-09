@@ -1,10 +1,15 @@
 resource "azurerm_storage_account" "storage" {
-  for_each                        = var.storage_accounts
-  name                            = lower(each.value.name)
-  resource_group_name             = var.resource_group_name
-  location                        = var.location
-  account_tier                    = each.value.account_tier
-  account_replication_type        = each.value.account_replication_type
+  for_each                 = var.storage_accounts
+  name                     = lower(each.value.name)
+  resource_group_name      = var.resource_group_name
+  location                 = var.location
+  account_tier             = each.value.account_tier
+  account_replication_type = each.value.account_replication_type
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
   account_kind                    = each.value.account_kind
   access_tier                     = each.value.access_tier
   min_tls_version                 = each.value.min_tls_version

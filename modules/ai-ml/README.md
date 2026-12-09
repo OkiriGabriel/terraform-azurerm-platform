@@ -6,6 +6,8 @@ Deploys an AI/ML platform on Azure:
 - **Compute clusters**: CPU or GPU training clusters that scale to zero when idle.
 - **Azure OpenAI**: GPT and embedding model deployments, Microsoft Entra ID authentication only by default.
 - **Azure AI Search**: vector and hybrid search for Retrieval-Augmented Generation (RAG).
+- **Azure AI Foundry** (opt-in): an `AIServices` resource with Foundry projects, which gives access to OpenAI and other
+  catalog models (for example Llama and Mistral) through one endpoint. Foundry projects replace hub-based projects.
 - **Supporting resources**:
   - a dedicated Key Vault (RBAC authorization, purge protection)
   - storage (TLS 1.2, no public blobs, soft delete)
@@ -97,6 +99,10 @@ In this repository the module is wired up in [`ai_ml.tf`](../../examples/complet
 | `search_sku` | free, basic, standard, standard2, standard3, storage_optimized_l1/l2 | `string` | `"basic"` |
 | `search_replica_count` | Search replicas (≥2 for read SLA, ≥3 for read/write SLA) | `number` | `1` |
 | `search_partition_count` | Search partitions | `number` | `1` |
+| `ai_foundry_enabled` | Deploy an Azure AI Foundry resource and projects | `bool` | `false` |
+| `ai_foundry_location` | Region for Foundry (defaults to `openai_location`, then `location`) | `string` | `null` |
+| `ai_foundry_projects` | Map of projects: `display_name`, `description` | `map(object)` | `{ default = {} }` |
+| `ai_foundry_deployments` | Map of deployments: `model_name`, `model_version`, `model_format` (`OpenAI`), `sku_name` (`GlobalStandard`), `capacity` | `map(object)` | `{}` |
 | `private_endpoints_enabled` | Create private endpoints (AML, Key Vault, blob, file, OpenAI, Search) | `bool` | `false` |
 | `private_endpoint_subnet_id` | Subnet for private endpoints (required when enabled) | `string` | `null` |
 | `private_dns_zone_ids` | DNS zone IDs keyed by `aml`, `openai`, `search`, `keyvault`, `blob`, `file` | `map(string)` | `{}` |
@@ -111,6 +117,8 @@ In this repository the module is wired up in [`ai_ml.tf`](../../examples/complet
 | `openai_endpoint` / `openai_account_id` | Azure OpenAI account (null when disabled) |
 | `openai_deployment_names` | Deployed model names |
 | `search_endpoint` | Azure AI Search endpoint (null when disabled) |
+| `ai_foundry_id` / `ai_foundry_endpoint` | Azure AI Foundry resource (null when disabled) |
+| `ai_foundry_project_ids` | Map of Foundry project name → ID |
 | `application_insights_connection_string` | App Insights connection string (sensitive) |
 | `key_vault_id` / `storage_account_id` | Workspace dependencies |
 
@@ -121,6 +129,7 @@ In this repository the module is wired up in [`ai_ml.tf`](../../examples/complet
 | ML workspace identity | Cognitive Services OpenAI User | OpenAI | Call models from pipelines and prompt flow |
 | AI Search identity | Cognitive Services OpenAI User | OpenAI | Integrated vectorization (embedding during indexing) |
 | OpenAI identity | Search Index Data Reader | AI Search | "On your data" / RAG retrieval |
+| Foundry project identities | Search Index Data Reader | AI Search | Agents and RAG over your indexes |
 
 ## Security scanning (Checkov)
 

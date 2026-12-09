@@ -93,12 +93,19 @@ resource "azurerm_site_recovery_network_mapping" "main" {
 
 # Storage Account for Cache Storage
 resource "azurerm_storage_account" "cache" {
-  name                     = var.cache_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
+  name                            = var.cache_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
 
   blob_properties {
     delete_retention_policy {
@@ -111,13 +118,20 @@ resource "azurerm_storage_account" "cache" {
 
 # Storage Account for Target VMs (if needed)
 resource "azurerm_storage_account" "target" {
-  count                    = var.create_target_storage ? 1 : 0
-  name                     = var.target_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.target_location
-  account_tier             = "Standard"
-  account_replication_type = var.target_storage_replication_type
-  account_kind             = "StorageV2"
+  count                           = var.create_target_storage ? 1 : 0
+  name                            = var.target_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.target_location
+  account_tier                    = "Standard"
+  account_replication_type        = var.target_storage_replication_type
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
 
   tags = var.tags
 }

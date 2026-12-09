@@ -15,6 +15,8 @@ This document provides an overview of the new infrastructure modules added to su
 9. [AI / ML Module](#ai--ml-module)
 10. [PostgreSQL Module](#postgresql-module)
 11. [Alerts Module](#alerts-module)
+12. [Budget Module](#budget-module)
+13. [Container Apps Hosting Module](#container-apps-hosting-module)
 
 ## AKS Module
 
@@ -453,3 +455,36 @@ alert.
 - **Testing**: `terraform test` suite with mocked providers
 
 See the [module README](./modules/alerts/README.md).
+
+## Budget Module
+
+### Overview
+A cost budget on a resource group, with actual-spend and forecast notifications to email and/or action groups.
+
+### Location
+`./modules/budget/`
+
+### Key Features
+- **Free**: budgets and notifications don't cost anything
+- **Thresholds**: by default 50/80/100% of actual spend and 100% of forecast
+- **Stable**: the start date is set once, so the budget doesn't show drift every month
+- **Testing**: `terraform test` suite with mocked providers
+
+See the [module README](./modules/budget/README.md).
+
+## Container Apps Hosting Module
+
+### Overview
+A lightweight serverless host for your own containers: a Container Apps environment plus a map of apps.
+
+### Location
+`./modules/container-apps-hosting/`
+
+### Key Features
+- **Scale to zero**: `min_replicas = 0` by default, and the Consumption plan has a free monthly grant
+- **Ingress and probes**: per-app port, external/internal ingress and HTTP health probes
+- **ACR without passwords**: a user-assigned identity with AcrPull
+- **VNet integration**: optional subnet, internal load balancer and zone redundancy
+- **Testing**: `terraform test` suite with mocked providers
+
+See the [module README](./modules/container-apps-hosting/README.md).

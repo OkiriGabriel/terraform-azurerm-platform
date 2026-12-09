@@ -289,33 +289,54 @@ resource "azurerm_container_app" "loki" {
 
 # Storage accounts for monitoring data
 resource "azurerm_storage_account" "prometheus_storage" {
-  name                     = var.prometheus_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.prometheus_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 resource "azurerm_storage_account" "grafana_storage" {
-  name                     = var.grafana_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.grafana_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 resource "azurerm_storage_account" "loki_storage" {
-  name                     = var.loki_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.loki_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 # File shares for monitoring data
