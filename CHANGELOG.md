@@ -2,10 +2,22 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.1]
+
+### Fixed
+- The docs now use the real Registry address `OkiriGabriel/platform/azure`. The README and examples said `.../azurerm`,
+  which returns "module not found".
+
+### Added
+- MIT license (`LICENSE`) and a Terraform Registry badge.
+
+### Removed
+- Version 2.1.0 from the Registry and GitHub Releases. Its root was a deployment, not a reusable module.
+
 ## [3.0.0] - Terraform Registry release
 
 ### Breaking changes
-- **The repository root is now a reusable module**, published as `OkiriGabriel/platform/azurerm`.
+- **The repository root is now a reusable module**, published as `OkiriGabriel/platform/azure`.
   The hub-and-spoke deployment that used to live at the root moved to `examples/complete/`. Run Terraform from
   that folder, and move any local state there first.
 - The repository was renamed from `terraform-azure-platform` to `terraform-azurerm-platform` (GitHub redirects the old URL).

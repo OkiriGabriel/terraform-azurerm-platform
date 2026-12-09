@@ -58,7 +58,7 @@ resource "azurerm_subnet" "private_endpoints" {
 
 module "platform" {
   # From the Terraform Registry:
-  #   source  = "OkiriGabriel/platform/azurerm"
+  #   source  = "OkiriGabriel/platform/azure"
   #   version = "~> 3.0"
   source = "../../"
 

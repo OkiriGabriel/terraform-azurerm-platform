@@ -19,6 +19,6 @@ terraform output -raw postgresql_password
 To use the published module instead of the local path, replace `source = "../../"` with:
 
 ```hcl
-source  = "OkiriGabriel/platform/azurerm"
+source  = "OkiriGabriel/platform/azure"
 version = "~> 3.0"
 ```
