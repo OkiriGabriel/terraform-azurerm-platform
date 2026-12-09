@@ -1,0 +1,25 @@
+# Weekly update PRs for Terraform providers and GitHub Actions (free on public repositories).
+version: 2
+updates:
+  - package-ecosystem: "terraform"
+    directories:
+      - "/"
+      - "/examples/*"
+      - "/modules/*"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      terraform-providers:
+        patterns: ["*"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns: ["*"]

@@ -26,6 +26,8 @@ output "ai_ml" {
     openai_endpoint   = module.ai_ml[0].openai_endpoint
     openai_account_id = module.ai_ml[0].openai_account_id
     search_endpoint   = module.ai_ml[0].search_endpoint
+    foundry_endpoint  = module.ai_ml[0].ai_foundry_endpoint
+    foundry_projects  = module.ai_ml[0].ai_foundry_project_ids
   } : null
 }
 
@@ -49,4 +51,18 @@ output "postgresql_administrator_password" {
 output "alerts_action_group_id" {
   description = "Action group ID for adding your own alert rules (null when alerts are disabled)."
   value       = try(module.alerts[0].action_group_id, null)
+}
+
+output "container_apps" {
+  description = "Container Apps environment and app URLs (null when disabled)."
+  value = var.container_apps.enabled ? {
+    environment_id = module.container_apps[0].environment_id
+    app_urls       = module.container_apps[0].app_urls
+    principal_ids  = module.container_apps[0].app_principal_ids
+  } : null
+}
+
+output "budget_id" {
+  description = "ID of the cost budget (null when disabled)."
+  value       = try(module.budget[0].budget_id, null)
 }

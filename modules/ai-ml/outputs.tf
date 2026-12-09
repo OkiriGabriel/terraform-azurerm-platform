@@ -53,3 +53,18 @@ output "storage_account_id" {
   description = "ID of the workspace storage account."
   value       = azurerm_storage_account.this.id
 }
+
+output "ai_foundry_id" {
+  description = "ID of the Azure AI Foundry resource (null when disabled)."
+  value       = try(azurerm_cognitive_account.foundry[0].id, null)
+}
+
+output "ai_foundry_endpoint" {
+  description = "Azure AI Foundry endpoint (null when disabled)."
+  value       = try(azurerm_cognitive_account.foundry[0].endpoint, null)
+}
+
+output "ai_foundry_project_ids" {
+  description = "Map of Foundry project names to IDs."
+  value       = { for k, v in azurerm_cognitive_account_project.this : k => v.id }
+}

@@ -2,43 +2,71 @@
 
 # Log Analytics workspace for Container Apps
 resource "azurerm_storage_account" "frontend" {
-  name                     = var.frontend
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.frontend
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 resource "azurerm_storage_account" "backend" {
-  name                     = var.backend
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.backend
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 resource "azurerm_storage_account" "marketplace" {
-  name                     = var.marketplace
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.marketplace
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 # Admin Frontend Storage Account
 resource "azurerm_storage_account" "admin_frontend" {
-  name                     = var.admin_frontend
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  tags                     = var.tags
+  name                            = var.admin_frontend
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
+  tags         = var.tags
 }
 
 

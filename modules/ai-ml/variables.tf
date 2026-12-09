@@ -162,6 +162,47 @@ variable "openai_deployments" {
 # ---------------------------------------------------------------------------
 # Azure AI Search
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Azure AI Foundry (Foundry resource + projects)
+# ---------------------------------------------------------------------------
+variable "ai_foundry_enabled" {
+  description = "Deploy an Azure AI Foundry resource (AIServices account with project management) for building agents and GenAI apps."
+  type        = bool
+  default     = false
+}
+
+variable "ai_foundry_location" {
+  description = "Region for the Foundry resource (model availability varies). Defaults to openai_location, then location."
+  type        = string
+  default     = null
+}
+
+variable "ai_foundry_projects" {
+  description = "Foundry projects keyed by name (2-64 chars: letters, numbers, hyphens). Each gets a system-assigned identity."
+  type = map(object({
+    display_name = optional(string)
+    description  = optional(string)
+  }))
+  default = { default = {} }
+
+  validation {
+    condition     = alltrue([for k in keys(var.ai_foundry_projects) : can(regex("^[a-zA-Z0-9][a-zA-Z0-9-]{1,63}$", k))])
+    error_message = "Project names must be 2-64 characters of letters, numbers and hyphens."
+  }
+}
+
+variable "ai_foundry_deployments" {
+  description = "Model deployments on the Foundry resource, keyed by deployment name (same shape as openai_deployments)."
+  type = map(object({
+    model_name    = string
+    model_version = string
+    model_format  = optional(string, "OpenAI")
+    sku_name      = optional(string, "GlobalStandard")
+    capacity      = optional(number, 10)
+  }))
+  default = {}
+}
+
 variable "search_enabled" {
   description = "Deploy an Azure AI Search service (vector search / RAG)."
   type        = bool

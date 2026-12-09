@@ -53,12 +53,19 @@ resource "azurerm_database_migration_project" "mysql_to_azure" {
 
 # Storage Account for DMS Backups
 resource "azurerm_storage_account" "dms_backup" {
-  name                     = var.backup_storage_account_name
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
+  name                            = var.backup_storage_account_name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+    expiration_action = "Log"
+  }
+  account_kind = "StorageV2"
 
   blob_properties {
     delete_retention_policy {

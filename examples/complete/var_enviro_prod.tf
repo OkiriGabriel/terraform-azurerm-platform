@@ -282,7 +282,7 @@ locals {
         frontend_acr_password_secret_name = "frontend-acr-password"
         frontend_min_replicas             = 1
         frontend_max_replicas             = 3
-        frontend                          = "examplefrontendstorage"
+        frontend                          = "examplefrontendstprod" # unique per environment (storage names are global)
       }
       #} Backend configuration
       backend_config = {

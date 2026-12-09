@@ -172,6 +172,61 @@ run "warns_when_private_without_subnet" {
   expect_failures = [check.private_access_reachable]
 }
 
+run "ai_foundry_with_projects" {
+  command = plan
+
+  variables {
+    public_network_access_enabled = true
+    ai_foundry_enabled            = true
+    ai_foundry_location           = "eastus2"
+    ai_foundry_projects = {
+      agents = { display_name = "Agents", description = "Agent prototypes" }
+      rag    = {}
+    }
+    ai_foundry_deployments = {
+      gpt-4o-mini = { model_name = "gpt-4o-mini", model_version = "2024-07-18" }
+    }
+  }
+
+  assert {
+    condition     = azurerm_cognitive_account.foundry[0].kind == "AIServices" && azurerm_cognitive_account.foundry[0].project_management_enabled == true
+    error_message = "Foundry resource must be an AIServices account with project management enabled."
+  }
+
+  assert {
+    condition     = azurerm_cognitive_account.foundry[0].local_auth_enabled == false && azurerm_cognitive_account.foundry[0].location == "eastus2"
+    error_message = "Foundry must use Entra ID auth and the requested region."
+  }
+
+  assert {
+    condition     = length(azurerm_cognitive_account_project.this) == 2 && azurerm_cognitive_account_project.this["rag"].display_name == "rag"
+    error_message = "Both projects should be created, display_name defaulting to the key."
+  }
+
+  assert {
+    condition     = length(azurerm_role_assignment.foundry_project_search_reader) == 2
+    error_message = "Each project should get Search Index Data Reader on AI Search."
+  }
+
+  assert {
+    condition     = azurerm_cognitive_deployment.foundry["gpt-4o-mini"].sku[0].name == "GlobalStandard"
+    error_message = "Foundry deployments should default to GlobalStandard."
+  }
+}
+
+run "ai_foundry_off_by_default" {
+  command = plan
+
+  variables {
+    public_network_access_enabled = true
+  }
+
+  assert {
+    condition     = length(azurerm_cognitive_account.foundry) == 0 && length(azurerm_cognitive_account_project.this) == 0
+    error_message = "AI Foundry must be off by default."
+  }
+}
+
 run "rejects_bad_storage_name" {
   command = plan
 

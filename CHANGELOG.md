@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.1.0]
+
+### Added
+- **Azure AI Foundry** (`ai_ml.ai_foundry_enabled`): an `AIServices` resource with Foundry projects (each with a managed
+  identity and Search read access), model deployments, diagnostics and an optional private endpoint.
+  New root outputs: `ai_ml.foundry_endpoint` and `ai_ml.foundry_projects`.
+- **Budgets** (`budget`, new `modules/budget`): a resource-group cost budget with actual (50/80/100%) and forecast (100%)
+  email alerts. Notifications also go to the alerts action group when `alerts` is enabled. Free.
+- **Container Apps hosting** (`container_apps`, new `modules/container-apps-hosting`): a serverless environment plus a
+  map of apps. Apps scale to zero, and support ingress, health probes, VNet integration and password-less ACR pull.
+  With `alerts` enabled, each app also gets an automatic restart alert.
+- **Dependabot**: weekly grouped update PRs for Terraform providers and GitHub Actions.
+- CI tests against both the minimum supported Terraform (1.10.0) and the latest release.
+
+### Fixed
+- Storage accounts in the `azure-migrate`, `blob-storage`, `container-apps`, `database-migration`, `monitoring` and
+  `site-recovery` modules now set TLS 1.2 minimum, block public nested items, and use a SAS expiration policy (Checkov).
+  `blob-storage` keeps its per-account TLS and public-access inputs and only gains the SAS policy.
+- `examples/complete`: the dev and prod frontend storage account names no longer collide.
+
+All new features are off by default. No breaking changes.
+
 ## [3.0.1]
 
 ### Fixed

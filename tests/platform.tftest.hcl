@@ -65,6 +65,16 @@ mock_provider "azurerm" {
       id = "/subscriptions/33333333-3333-3333-3333-333333333333/resourceGroups/app-dev-rg/providers/Microsoft.Storage/storageAccounts/appdevmlsa"
     }
   }
+  mock_resource "azurerm_container_app_environment" {
+    defaults = {
+      id = "/subscriptions/33333333-3333-3333-3333-333333333333/resourceGroups/app-dev-rg/providers/Microsoft.App/managedEnvironments/app-dev-cae"
+    }
+  }
+  mock_resource "azurerm_container_app" {
+    defaults = {
+      id = "/subscriptions/33333333-3333-3333-3333-333333333333/resourceGroups/app-dev-rg/providers/Microsoft.App/containerApps/api"
+    }
+  }
   mock_resource "azurerm_application_insights" {
     defaults = {
       id = "/subscriptions/33333333-3333-3333-3333-333333333333/resourceGroups/app-dev-rg/providers/Microsoft.Insights/components/app-dev-appi"
@@ -136,6 +146,67 @@ run "all_features_enabled" {
   assert {
     condition     = length(module.alerts[0].metric_alert_ids) == 5
     error_message = "Expected 4 PostgreSQL alerts and 1 OpenAI throttling alert."
+  }
+}
+
+run "new_features_v3_1" {
+  command = plan
+
+  variables {
+    ai_ml = {
+      enabled                       = true
+      public_network_access_enabled = true
+      openai_enabled                = false
+      ai_foundry_enabled            = true
+      ai_foundry_projects           = { agents = {} }
+    }
+    container_apps = {
+      enabled = true
+      apps = {
+        api    = { image = "mcr.microsoft.com/k8se/quickstart:latest", target_port = 80 }
+        worker = { image = "mcr.microsoft.com/k8se/quickstart:latest" }
+      }
+    }
+    budget = {
+      enabled        = true
+      amount         = 25
+      contact_emails = ["owner@example.com"]
+    }
+    alerts = {
+      enabled         = true
+      email_receivers = { devops = "devops@example.com" }
+    }
+  }
+
+  assert {
+    condition     = length(module.container_apps) == 1 && length(module.budget) == 1
+    error_message = "Container Apps and budget should be planned."
+  }
+
+  assert {
+    condition     = length(module.alerts[0].metric_alert_ids) == 2
+    error_message = "Expected one restart alert per container app (OpenAI is disabled)."
+  }
+
+  assert {
+    condition     = length(module.ai_ml[0].ai_foundry_project_ids) == 1
+    error_message = "The Foundry project should be planned."
+  }
+}
+
+run "budget_without_alerts" {
+  command = plan
+
+  variables {
+    budget = {
+      enabled        = true
+      contact_emails = ["owner@example.com"]
+    }
+  }
+
+  assert {
+    condition     = length(module.budget) == 1 && length(module.alerts) == 0
+    error_message = "A budget should work without the alerts module."
   }
 }
 

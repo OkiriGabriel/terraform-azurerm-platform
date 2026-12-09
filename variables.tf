@@ -107,6 +107,21 @@ variable "ai_ml" {
     search_sku             = optional(string, "basic")
     search_replica_count   = optional(number, 1)
     search_partition_count = optional(number, 1)
+
+    # Azure AI Foundry (Foundry resource + projects)
+    ai_foundry_enabled  = optional(bool, false)
+    ai_foundry_location = optional(string)
+    ai_foundry_projects = optional(map(object({
+      display_name = optional(string)
+      description  = optional(string)
+    })), { default = {} })
+    ai_foundry_deployments = optional(map(object({
+      model_name    = string
+      model_version = string
+      model_format  = optional(string, "OpenAI")
+      sku_name      = optional(string, "GlobalStandard")
+      capacity      = optional(number, 10)
+    })), {})
   })
   default = {}
 }
@@ -174,6 +189,57 @@ variable "alerts" {
         operator = optional(string, "Include")
         values   = list(string)
       })), [])
+    })), {})
+  })
+  default = {}
+}
+
+# ---------------------------------------------------------------------------
+# Feature: Budget
+# ---------------------------------------------------------------------------
+variable "budget" {
+  description = <<-EOT
+    Monthly cost budget on the resource group with email alerts (free). Disabled by default.
+    When alerts are enabled, budget notifications also go to the alerts action group. See modules/budget/README.md.
+  EOT
+  type = object({
+    enabled             = optional(bool, false)
+    amount              = optional(number, 50)
+    time_grain          = optional(string, "Monthly")
+    start_date          = optional(string)
+    contact_emails      = optional(list(string), [])
+    actual_thresholds   = optional(list(number), [50, 80, 100])
+    forecast_thresholds = optional(list(number), [100])
+  })
+  default = {}
+}
+
+# ---------------------------------------------------------------------------
+# Feature: Container Apps hosting
+# ---------------------------------------------------------------------------
+variable "container_apps" {
+  description = "Serverless Container Apps (scale to zero). Disabled by default. See modules/container-apps-hosting/README.md."
+  type = object({
+    enabled                        = optional(bool, false)
+    infrastructure_subnet_id       = optional(string)
+    internal_load_balancer_enabled = optional(bool, false)
+    zone_redundancy_enabled        = optional(bool, false)
+    acr_enabled                    = optional(bool, false)
+    acr_id                         = optional(string)
+    acr_login_server               = optional(string)
+    apps = optional(map(object({
+      image         = string
+      cpu           = optional(number, 0.25)
+      memory        = optional(string, "0.5Gi")
+      min_replicas  = optional(number, 0)
+      max_replicas  = optional(number, 3)
+      target_port   = optional(number)
+      external      = optional(bool, true)
+      env           = optional(map(string), {})
+      command       = optional(list(string))
+      args          = optional(list(string))
+      health_path   = optional(string)
+      revision_mode = optional(string, "Single")
     })), {})
   })
   default = {}
