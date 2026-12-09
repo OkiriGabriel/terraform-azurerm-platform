@@ -10,6 +10,10 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # azurerm majors (e.g. 5.x) are breaking; migrate deliberately in a major release of this module.
+      - dependency-name: "hashicorp/azurerm"
+        update-types: ["version-update:semver-major"]
     groups:
       terraform-providers:
         patterns: ["*"]
